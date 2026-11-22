@@ -50,8 +50,8 @@ class DataPreprocessor:
             shuffle=False
         )
         
-        print(f"✓ Training samples: {train_generator.samples}")
-        print(f"✓ Validation samples: {val_generator.samples}")
-        print(f"✓ Test samples: {test_generator.samples}")
+        print(f"[OK] Training samples: {train_generator.samples}")
+        print(f"[OK] Validation samples: {val_generator.samples}")
+        print(f"[OK] Test samples: {test_generator.samples}")
         
         return train_generator, val_generator, test_generator

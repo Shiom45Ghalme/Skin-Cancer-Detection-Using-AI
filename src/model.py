@@ -35,7 +35,7 @@ class SkinCancerModel:
             ])
         
         self.model = model
-        print("\n✓ Model architecture created!")
+        print("\n[OK] Model architecture created!")
         return model
     
     def compile_model(self, learning_rate=0.0001):
@@ -48,7 +48,7 @@ class SkinCancerModel:
             metrics=['accuracy', keras.metrics.Precision(), keras.metrics.Recall()]
         )
         
-        print("✓ Model compiled!")
+        print("[OK] Model compiled!")
         self.model.summary()
         
     def get_model(self):

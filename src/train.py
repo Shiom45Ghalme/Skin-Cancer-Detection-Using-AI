@@ -29,9 +29,19 @@ class ModelTrainer:
         train_gen, val_gen, test_gen = preprocessor.create_data_generators()
         
         print("\n[2/6] Building model architecture...")
-        model_builder = SkinCancerModel(num_classes=self.num_classes, use_pretrained=True)
-        self.model = model_builder.build_model()
-        model_builder.compile_model(learning_rate=0.0001)
+        model_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models', 'best_model.h5')
+        if os.path.exists(model_path):
+            print(f"[*] Found existing model at {model_path}!")
+            print("[*] Loading it to RESUME training...")
+            self.model = keras.models.load_model(model_path)
+            # Make sure it's compiled with correct learning rate
+            model_builder = SkinCancerModel(num_classes=self.num_classes, use_pretrained=True)
+            model_builder.model = self.model
+            model_builder.compile_model(learning_rate=0.0001)
+        else:
+            model_builder = SkinCancerModel(num_classes=self.num_classes, use_pretrained=True)
+            self.model = model_builder.build_model()
+            model_builder.compile_model(learning_rate=0.0001)
         
         print("\n[3/6] Setting up training callbacks...")
         callbacks = self._create_callbacks()
@@ -67,7 +77,7 @@ class ModelTrainer:
         self._save_training_config()
         
         print("\n" + "="*70)
-        print("✓ TRAINING COMPLETE!")
+        print("[OK] TRAINING COMPLETE!")
         print("="*70)
         print("\nSaved files:")
         print("  - models/best_model.h5")
@@ -170,14 +180,17 @@ class ModelTrainer:
             json.dump(config, f, indent=4)
 
 if __name__ == "__main__":
-    # Create models directory
-    models_dir = r"C:\Users\shiom\OneDrive\Desktop\Project xx\models"
+    # Dynamically find the project base directory
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    models_dir = os.path.join(base_dir, 'models')
+    data_dir = os.path.join(base_dir, 'data')
+    
     os.makedirs(models_dir, exist_ok=True)
     
     trainer = ModelTrainer(
-        data_dir=r"C:\Users\shiom\OneDrive\Desktop\Project xx\data",
+        data_dir=data_dir,
         num_classes=7,
-        epochs=30,
+        epochs=30,  # We can leave this at 30, EarlyStopping will halt it if it converges sooner
         batch_size=32
     )
     model = trainer.train()

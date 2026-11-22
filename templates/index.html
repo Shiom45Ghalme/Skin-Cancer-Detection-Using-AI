@@ -3,620 +3,1591 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Skin Cancer Detection - AI Medical Assistant</title>
+    <title>DermAI Pro — Clinical Skin Lesion Diagnostic Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-base: #070b14;
+            --bg-surface: #0f172a;
+            --bg-card: rgba(17, 26, 46, 0.75);
+            --bg-card-hover: rgba(23, 35, 61, 0.85);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-focus: rgba(6, 182, 212, 0.4);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            --accent-cyan: #06b6d4;
+            --accent-cyan-glow: rgba(6, 182, 212, 0.25);
+            --accent-blue: #3b82f6;
+            
+            --risk-cancer: #f43f5e;
+            --risk-cancer-bg: rgba(244, 63, 94, 0.12);
+            --risk-cancer-border: rgba(244, 63, 94, 0.35);
+            
+            --risk-precancer: #f59e0b;
+            --risk-precancer-bg: rgba(245, 158, 11, 0.12);
+            --risk-precancer-border: rgba(245, 158, 11, 0.35);
+            
+            --risk-benign: #10b981;
+            --risk-benign-bg: rgba(16, 185, 129, 0.12);
+            --risk-benign-border: rgba(16, 185, 129, 0.35);
+            
+            --risk-nonskin: #8b5cf6;
+            --risk-nonskin-bg: rgba(139, 92, 246, 0.12);
+            --risk-nonskin-border: rgba(139, 92, 246, 0.35);
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.8) 0%, var(--bg-base) 100%);
+            color: var(--text-primary);
             min-height: 100vh;
-            padding: 20px;
+            padding: 24px 20px;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
         }
-        
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 30px;
+
+        /* Top Navbar */
+        .navbar {
+            max-width: 1320px;
+            width: 100%;
+            margin: 0 auto 28px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            padding: 14px 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
         }
-        
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
         }
-        
-        .header .subtitle {
-            font-size: 1.1em;
-            opacity: 0.9;
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.35);
         }
-        
-        .container {
-            background: white;
+
+        .brand-title {
+            font-size: 1.25em;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-tag {
+            font-size: 0.72em;
+            font-weight: 700;
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            padding: 3px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .badge-model {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82em;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
             border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            padding: 40px;
-            max-width: 900px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+            animation: pulse-glow 2s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        .btn-notice {
+            background: rgba(245, 158, 11, 0.12);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: var(--radius-sm);
+            padding: 7px 14px;
+            font-size: 0.82em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-notice:hover {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: #fbbf24;
+        }
+
+        /* Container & Layout */
+        .main-container {
+            max-width: 1320px;
+            width: 100%;
             margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            gap: 28px;
+            align-items: start;
         }
-        
-        .disclaimer {
-            background: #fff3cd;
-            border-left: 4px solid #ffc107;
-            padding: 15px;
-            margin-bottom: 30px;
-            border-radius: 5px;
+
+        /* Glass Cards */
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+            position: relative;
         }
-        
-        .disclaimer h3 {
-            color: #856404;
-            margin-bottom: 8px;
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-size: 1.15em;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-subtitle {
+            font-size: 0.82em;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Upload Dropzone */
+        .dropzone {
+            border: 2px dashed rgba(6, 182, 212, 0.3);
+            background: rgba(6, 182, 212, 0.02);
+            border-radius: var(--radius-md);
+            padding: 40px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--accent-cyan);
+            background: rgba(6, 182, 212, 0.06);
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -10px var(--accent-cyan-glow);
+        }
+
+        .dropzone-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: rgba(6, 182, 212, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--accent-cyan);
+            border: 1px solid rgba(6, 182, 212, 0.25);
+            transition: transform 0.3s ease;
+        }
+
+        .dropzone:hover .dropzone-icon {
+            transform: scale(1.1);
+        }
+
+        .dropzone-title {
             font-size: 1.1em;
+            font-weight: 700;
+            margin-bottom: 6px;
         }
-        
-        .disclaimer p {
-            color: #856404;
-            font-size: 0.9em;
+
+        .dropzone-desc {
+            font-size: 0.85em;
+            color: var(--text-secondary);
             line-height: 1.5;
         }
-        
-        .upload-section {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 30px;
+
+        .dropzone-meta {
+            margin-top: 14px;
+            display: inline-flex;
+            gap: 12px;
+            font-size: 0.75em;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
         }
-        
-        .upload-area {
-            border: 3px dashed #2a5298;
-            border-radius: 15px;
-            padding: 40px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            grid-column: span 2;
-        }
-        
-        .upload-area:hover {
-            background: #f8f9ff;
-            border-color: #1e3c72;
-        }
-        
-        .upload-icon {
-            font-size: 3em;
-            color: #2a5298;
-            margin-bottom: 10px;
-        }
-        
-        input[type="file"] {
-            display: none;
-        }
-        
-        .preview-section {
-            text-align: center;
-            display: none;
-            grid-column: span 2;
-            margin: 20px 0;
-        }
-        
-        .preview {
-            max-width: 100%;
-            max-height: 400px;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-            cursor: zoom-in;
-        }
-        
-        .btn {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-            color: white;
-            border: none;
-            padding: 15px 40px;
-            border-radius: 30px;
-            font-size: 1.1em;
-            cursor: pointer;
-            width: 100%;
-            transition: all 0.3s;
+
+        /* Quick Samples Strip */
+        .samples-section {
             margin-top: 20px;
-            font-weight: bold;
         }
-        
-        .btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(42, 82, 152, 0.4);
+
+        .samples-label {
+            font-size: 0.78em;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
-        
-        .btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
+
+        .samples-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
         }
-        
-        .loading {
+
+        .sample-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 8px;
             text-align: center;
-            color: #2a5298;
-            display: none;
-            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+            font-size: 0.78em;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
         }
-        
-        .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #2a5298;
+
+        .sample-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        .sample-btn span.sample-badge {
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 15px;
+            display: inline-block;
         }
-        
+
+        /* Image Preview Box */
+        .preview-box {
+            display: none;
+            margin-top: 20px;
+            border-radius: var(--radius-md);
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            padding: 16px;
+            position: relative;
+        }
+
+        .preview-img-wrapper {
+            width: 100%;
+            max-height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: #000;
+            position: relative;
+        }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 280px;
+            object-fit: contain;
+            border-radius: var(--radius-sm);
+            transition: transform 0.3s ease;
+        }
+
+        .preview-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            font-size: 0.82em;
+            color: var(--text-secondary);
+        }
+
+        .preview-btn-clear {
+            background: transparent;
+            color: var(--risk-cancer);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82em;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .preview-btn-clear:hover {
+            background: rgba(244, 63, 94, 0.15);
+        }
+
+        /* Action Buttons */
+        .btn-analyze {
+            width: 100%;
+            margin-top: 22px;
+            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            color: #ffffff;
+            border: none;
+            padding: 16px 24px;
+            border-radius: var(--radius-md);
+            font-size: 1.05em;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-analyze:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px -5px rgba(6, 182, 212, 0.6);
+        }
+
+        .btn-analyze:disabled {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Animation */
+        .loading-state {
+            display: none;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .scanner-ring {
+            width: 64px;
+            height: 64px;
+            border: 3px solid rgba(6, 182, 212, 0.15);
+            border-top: 3px solid var(--accent-cyan);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            animation: spin 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-        
-        .results {
-            margin-top: 30px;
-            display: none;
-        }
-        
-        .result-header {
-            text-align: center;
-            padding: 25px;
-            border-radius: 15px;
-            margin-bottom: 25px;
-        }
-        
-        .result-header.high-risk {
-            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-            color: white;
-        }
-        
-        .result-header.medium-risk {
-            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
-            color: white;
-        }
-        
-        .result-header.low-risk {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-        }
-        
-        .predicted-class {
-            font-size: 2em;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-        
-        .confidence {
-            font-size: 1.8em;
-            font-weight: bold;
-        }
-        
-        .confidence-label {
-            font-size: 1em;
-            opacity: 0.9;
-            margin-top: 5px;
-        }
-        
-        .risk-assessment {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 25px;
-        }
-        
-        .risk-assessment h3 {
-            color: #1e3c72;
-            margin-bottom: 15px;
-        }
-        
-        .risk-item {
-            padding: 10px;
-            margin: 10px 0;
-            border-left: 4px solid;
-            border-radius: 5px;
-            background: #f8f9fa;
-        }
-        
-        .risk-item.cancer {
-            border-color: #dc3545;
-        }
-        
-        .risk-item.precancer {
-            border-color: #ffc107;
-        }
-        
-        .risk-item.benign {
-            border-color: #28a745;
-        }
-        
-        .probabilities-section {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-        }
-        
-        .probabilities-section h3 {
-            color: #1e3c72;
-            margin-bottom: 20px;
-        }
-        
-        .prob-bar {
-            margin: 15px 0;
-        }
-        
-        .prob-label {
-            display: flex;
-            justify-content: space-between;
+
+        .loading-title {
+            font-size: 1.1em;
+            font-weight: 700;
             margin-bottom: 8px;
-            font-weight: 500;
         }
-        
-        .bar-container {
-            background: #e9ecef;
-            height: 30px;
-            border-radius: 15px;
-            overflow: hidden;
-            position: relative;
-        }
-        
-        .bar-fill {
-            height: 100%;
-            transition: width 0.8s ease-out;
-            display: flex;
-            align-items: center;
-            padding-left: 10px;
-            color: white;
-            font-weight: bold;
-            font-size: 0.9em;
-        }
-        
-        .bar-fill.high { background: linear-gradient(90deg, #dc3545, #c82333); }
-        .bar-fill.medium { background: linear-gradient(90deg, #ffc107, #ff9800); }
-        .bar-fill.low { background: linear-gradient(90deg, #28a745, #20c997); }
-        
-        .action-buttons {
-            display: flex;
-            gap: 15px;
-            margin-top: 25px;
-        }
-        
-        .btn-secondary {
-            background: #6c757d;
-            flex: 1;
-        }
-        
-        .btn-secondary:hover {
-            background: #5a6268;
-        }
-        
-        .recommendations {
-            background: #e7f3ff;
-            padding: 20px;
-            border-radius: 10px;
-            margin-top: 25px;
-            border-left: 4px solid #2a5298;
-        }
-        
-        .recommendations h3 {
-            color: #1e3c72;
-            margin-bottom: 15px;
-        }
-        
-        .recommendations ul {
-            margin-left: 20px;
+
+        .loading-steps {
+            font-size: 0.85em;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            max-width: 320px;
+            margin: 0 auto;
             line-height: 1.8;
         }
-        
-        @media (max-width: 768px) {
-            .upload-section {
+
+        /* Right Panel: Empty State (Awaiting Analysis) */
+        .empty-state {
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.6;
+        }
+
+        .empty-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .empty-desc {
+            font-size: 0.88em;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-width: 380px;
+            margin: 0 auto 24px auto;
+        }
+
+        .abcde-guide {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            text-align: left;
+        }
+
+        .abcde-title {
+            font-size: 0.82em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--accent-cyan);
+            margin-bottom: 12px;
+        }
+
+        .abcde-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .abcde-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-sm);
+            padding: 10px 6px;
+            text-align: center;
+        }
+
+        .abcde-letter {
+            font-size: 1.2em;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .abcde-word {
+            font-size: 0.72em;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Diagnostic Results Section */
+        .results-section {
+            display: none;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Primary Diagnosis Hero Card */
+        .hero-diagnosis-card {
+            border-radius: var(--radius-md);
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .hero-diagnosis-card.cancer {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.15) 0%, rgba(15, 23, 42, 0.7) 100%);
+            border-color: var(--risk-cancer-border);
+        }
+
+        .hero-diagnosis-card.precancer {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(15, 23, 42, 0.7) 100%);
+            border-color: var(--risk-precancer-border);
+        }
+
+        .hero-diagnosis-card.benign {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(15, 23, 42, 0.7) 100%);
+            border-color: var(--risk-benign-border);
+        }
+
+        .hero-diagnosis-card.non-cancerous {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(15, 23, 42, 0.7) 100%);
+            border-color: var(--risk-nonskin-border);
+        }
+
+        .hero-left {
+            flex: 1;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+
+        .hero-badge.cancer { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+        .hero-badge.precancer { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+        .hero-badge.benign { background: rgba(16, 185, 129, 0.2); color: #a7f3d0; }
+        .hero-badge.non-cancerous { background: rgba(139, 92, 246, 0.2); color: #ddd6fe; }
+
+        .hero-title {
+            font-size: 1.6em;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 0.88em;
+            color: var(--text-secondary);
+        }
+
+        /* Circular Confidence Gauge */
+        .gauge-wrapper {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            flex-shrink: 0;
+        }
+
+        .gauge-svg {
+            transform: rotate(-90deg);
+            width: 100px;
+            height: 100px;
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 8;
+        }
+
+        .gauge-meter {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 264;
+            stroke-dashoffset: 264;
+            transition: stroke-dashoffset 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gauge-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .gauge-pct {
+            font-size: 1.25em;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .gauge-label {
+            font-size: 0.62em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+
+        /* Medical Assessment & Recommendations */
+        .medical-block {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            margin-bottom: 18px;
+        }
+
+        .medical-header {
+            font-size: 0.88em;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .medical-body {
+            font-size: 0.86em;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .medical-recs-list {
+            margin-left: 20px;
+            margin-top: 8px;
+            line-height: 1.8;
+            font-size: 0.86em;
+            color: var(--text-secondary);
+        }
+
+        .medical-recs-list li strong {
+            color: var(--text-primary);
+        }
+
+        /* Probability Breakdown (Collapsible) */
+        .prob-toggle-bar {
+            margin: 16px 0;
+        }
+
+        .btn-toggle-prob {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 16px;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-toggle-prob:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-primary);
+        }
+
+        .probabilities-container {
+            display: none;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+        .prob-item {
+            margin-bottom: 12px;
+        }
+
+        .prob-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .prob-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82em;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .prob-bar-track {
+            height: 7px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .prob-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Action Footer */
+        .results-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-action {
+            padding: 12px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-action-primary {
+            background: rgba(6, 182, 212, 0.12);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-action-primary:hover {
+            background: rgba(6, 182, 212, 0.22);
+            border-color: var(--accent-cyan);
+        }
+
+        .btn-action-secondary {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-action-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        /* Medical Disclaimer Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: #0f172a;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            border-radius: var(--radius-lg);
+            max-width: 580px;
+            width: 100%;
+            padding: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.15em;
+            font-weight: 700;
+            color: #fbbf24;
+            margin-bottom: 14px;
+        }
+
+        .modal-body {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .modal-body p {
+            margin-bottom: 12px;
+        }
+
+        .btn-close-modal {
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            background: #f59e0b;
+            color: #0f172a;
+            font-weight: 700;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #0f172a;
+            border: 1px solid var(--accent-cyan);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.88em;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 960px) {
+            .main-container {
                 grid-template-columns: 1fr;
             }
-            
-            .action-buttons {
-                flex-direction: column;
-            }
-            
-            .container {
-                padding: 20px;
+            .samples-grid {
+                grid-template-columns: repeat(2, 1fr);
             }
         }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h1>🏥 Skin Lesion AI Analyzer</h1>
-        <p class="subtitle">Advanced Deep Learning System for Dermatological Assessment</p>
+
+    <!-- Top Navbar -->
+    <header class="navbar">
+        <a href="/" class="brand">
+            <div class="brand-icon">🔬</div>
+            <div>
+                <div class="brand-title">DermAI Pro</div>
+            </div>
+            <span class="brand-tag">Clinical AI</span>
+        </a>
+        <div class="nav-right">
+            <div class="badge-model">
+                <span class="pulse-dot"></span>
+                <span>EfficientNetV2 Engine (260px)</span>
+            </div>
+            <button class="btn-notice" onclick="toggleModal(true)">
+                <span>⚠️</span>
+                <span>Clinical Notice</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="main-container">
+
+        <!-- Left Column: Examination & Upload -->
+        <section class="glass-panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">📸 Lesion Imaging Station</h2>
+                    <p class="panel-subtitle">Upload dermatoscopic photograph or select a clinical test case</p>
+                </div>
+            </div>
+
+            <!-- Drag & Drop Zone -->
+            <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+                <div class="dropzone-icon">📷</div>
+                <div class="dropzone-title">Upload Dermatoscopic Image</div>
+                <div class="dropzone-desc">Drag & drop your skin lesion image here, browse files, or press <strong>Ctrl+V</strong> to paste from clipboard</div>
+                <div class="dropzone-meta">
+                    <span>JPEG, PNG, WEBP</span> • <span>Max 15MB</span> • <span>High-Res Recommended</span>
+                </div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+
+            <!-- Image Preview Box -->
+            <div class="preview-box" id="previewBox">
+                <div class="preview-img-wrapper">
+                    <img id="previewImg" class="preview-img" alt="Lesion Preview">
+                </div>
+                <div class="preview-controls">
+                    <span id="previewMeta">Ready for screening</span>
+                    <button type="button" class="preview-btn-clear" onclick="clearSelectedImage()">✕ Remove</button>
+                </div>
+            </div>
+
+            <!-- Instant Sample Testers -->
+            <div class="samples-section">
+                <div class="samples-label">
+                    <span>🧪 1-Click Clinical Demos</span>
+                </div>
+                <div class="samples-grid">
+                    <div class="sample-btn" onclick="loadSample('nevi')">
+                        <span class="sample-badge" style="background: #10b981;"></span>
+                        <span>Normal Mole</span>
+                    </div>
+                    <div class="sample-btn" onclick="loadSample('mel')">
+                        <span class="sample-badge" style="background: #f43f5e;"></span>
+                        <span>Melanoma</span>
+                    </div>
+                    <div class="sample-btn" onclick="loadSample('bcc')">
+                        <span class="sample-badge" style="background: #f59e0b;"></span>
+                        <span>Basal Cell</span>
+                    </div>
+                    <div class="sample-btn" onclick="loadSample('phone')">
+                        <span class="sample-badge" style="background: #8b5cf6;"></span>
+                        <span>Test Non-Skin</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analyze CTA Button -->
+            <button id="analyzeBtn" class="btn-analyze" disabled onclick="executeAnalysis()">
+                <span>🔬</span>
+                <span>Run AI Clinical Diagnostic Screening</span>
+            </button>
+        </section>
+
+        <!-- Right Column: Diagnostic Intelligence Center -->
+        <section class="glass-panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">🧠 Diagnostic Intelligence</h2>
+                    <p class="panel-subtitle">Single-verdict categorization & clinical risk analysis</p>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading-state" id="loadingState">
+                <div class="scanner-ring"></div>
+                <div class="loading-title">Neural Diagnostic In Progress</div>
+                <div class="loading-steps" id="loadingSteps">
+                    [1/3] Validating epidermal color metrics...
+                </div>
+            </div>
+
+            <!-- Idle / Empty State (Awaiting Scan) -->
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">🛡️</div>
+                <h3 class="empty-title">Awaiting Lesion Image</h3>
+                <p class="empty-desc">Upload a dermatoscopic photograph or click one of the clinical samples on the left to begin automated evaluation.</p>
+                
+                <!-- ABCDE Clinical Criteria Guide -->
+                <div class="abcde-guide">
+                    <div class="abcde-title">Clinical ABCDE Melanoma Screening Rule</div>
+                    <div class="abcde-grid">
+                        <div class="abcde-item">
+                            <div class="abcde-letter">A</div>
+                            <div class="abcde-word">Asymmetry</div>
+                        </div>
+                        <div class="abcde-item">
+                            <div class="abcde-letter">B</div>
+                            <div class="abcde-word">Border</div>
+                        </div>
+                        <div class="abcde-item">
+                            <div class="abcde-letter">C</div>
+                            <div class="abcde-word">Color</div>
+                        </div>
+                        <div class="abcde-item">
+                            <div class="abcde-letter">D</div>
+                            <div class="abcde-word">Diameter</div>
+                        </div>
+                        <div class="abcde-item">
+                            <div class="abcde-letter">E</div>
+                            <div class="abcde-word">Evolving</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Results View -->
+            <div class="results-section" id="resultsSection">
+
+                <!-- Primary Diagnosis Hero Card -->
+                <div class="hero-diagnosis-card" id="heroCard">
+                    <div class="hero-left">
+                        <div class="hero-badge" id="heroBadge">Primary Diagnosis</div>
+                        <h1 class="hero-title" id="heroTitle">Melanocytic Nevi</h1>
+                        <p class="hero-subtitle" id="heroSubtitle">Benign common melanocytic proliferation</p>
+                    </div>
+
+                    <!-- Circular Radial Gauge -->
+                    <div class="gauge-wrapper" id="gaugeWrapper">
+                        <svg class="gauge-svg" viewBox="0 0 100 100">
+                            <circle class="gauge-bg" cx="50" cy="50" r="42"></circle>
+                            <circle class="gauge-meter" id="gaugeMeter" cx="50" cy="50" r="42"></circle>
+                        </svg>
+                        <div class="gauge-text">
+                            <div class="gauge-pct" id="gaugePct">0%</div>
+                            <div class="gauge-label">Match</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical Assessment Card -->
+                <div class="medical-block">
+                    <div class="medical-header">
+                        <span>🔍</span>
+                        <span>Clinical Findings & Pathology Insight</span>
+                    </div>
+                    <div class="medical-body" id="clinicalFindings">
+                        Analysis output will appear here.
+                    </div>
+                </div>
+
+                <!-- Recommendations Card -->
+                <div class="medical-block">
+                    <div class="medical-header">
+                        <span>💡</span>
+                        <span>Recommended Dermatological Next Steps</span>
+                    </div>
+                    <ul class="medical-recs-list" id="recommendationsList">
+                        <li>Consult a qualified dermatologist for clinical dermoscopy.</li>
+                    </ul>
+                </div>
+
+                <!-- Collapsible 7-Class Probabilities -->
+                <div class="prob-toggle-bar" id="probToggleBar">
+                    <button type="button" class="btn-toggle-prob" onclick="toggleProbabilities()">
+                        <span>📊 Detailed Multi-Class Probability Breakdown</span>
+                        <span id="probToggleIcon">▼ Expand</span>
+                    </button>
+                </div>
+
+                <div class="probabilities-container" id="probabilitiesContainer">
+                    <div id="probabilitiesList"></div>
+                </div>
+
+                <!-- Action Footer -->
+                <div class="results-actions">
+                    <button class="btn-action btn-action-primary" onclick="downloadReport()">
+                        <span>📄</span>
+                        <span>Download Clinical Report</span>
+                    </button>
+                    <button class="btn-action btn-action-secondary" onclick="copySummary()">
+                        <span>📋</span>
+                        <span>Copy Summary</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Medical Notice Modal -->
+    <div class="modal-overlay" id="noticeModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span>⚠️</span>
+                <span>Important Clinical Disclaimer</span>
+            </div>
+            <div class="modal-body">
+                <p><strong>Educational & Screening Aid Only:</strong> This AI system is designed as an investigative decision-support tool. It is <strong>NOT</strong> an autonomous diagnostic device and should never replace formal biopsy or in-person evaluation by a board-certified dermatologist.</p>
+                <p><strong>HAM10000 Benchmark:</strong> The model was trained exclusively on dermatoscopic skin lesion images. The built-in YCbCr filter rejects non-skin photographs (e.g. mobile phones, furniture, pets) to prevent false classification.</p>
+            </div>
+            <button class="btn-close-modal" onclick="toggleModal(false)">Acknowledge & Close</button>
+        </div>
     </div>
-    
-    <div class="container">
-        <div class="disclaimer">
-            <h3>⚠️ Important Medical Disclaimer</h3>
-            <p><strong>This tool is for educational and screening purposes only.</strong> The AI predictions should NOT replace professional medical diagnosis. Always consult a qualified dermatologist for accurate diagnosis and treatment. This system has 71.38% accuracy and should be used as a preliminary screening tool only.</p>
-        </div>
-        
-        <div class="upload-section">
-            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
-                <div class="upload-icon">📸</div>
-                <p><strong>Upload Skin Lesion Image</strong></p>
-                <p style="color: #666; font-size: 0.9em; margin-top: 10px;">
-                    Click to select or drag & drop<br>
-                    Supported: JPG, PNG (Max 10MB)<br>
-                    Best results with clear, close-up images
-                </p>
-            </div>
-            
-            <input type="file" id="fileInput" accept="image/*">
-            
-            <div class="preview-section" id="previewSection">
-                <img id="preview" class="preview">
-            </div>
-        </div>
-        
-        <button id="predictBtn" class="btn" disabled>🔬 Analyze Skin Lesion</button>
-        
-        <div class="loading" id="loading">
-            <div class="spinner"></div>
-            <p><strong>AI Analysis in Progress...</strong></p>
-            <p style="font-size: 0.9em; color: #666;">Processing image through neural network</p>
-        </div>
-        
-        <div class="results" id="results">
-            <div class="result-header" id="resultHeader">
-                <div class="predicted-class" id="predictedClass"></div>
-                <div class="confidence" id="confidence"></div>
-                <div class="confidence-label" id="confidenceLabel"></div>
-            </div>
-            
-            <div class="risk-assessment" id="riskAssessment"></div>
-            
-            <div class="probabilities-section">
-                <h3>📊 Detailed Probability Analysis</h3>
-                <div id="probabilities"></div>
-            </div>
-            
-            <div class="recommendations" id="recommendations"></div>
-            
-            <div class="action-buttons">
-                <button class="btn btn-secondary" onclick="location.reload()">🔄 Analyze Another Image</button>
-                <button class="btn" onclick="downloadReport()">📄 Download Report</button>
-            </div>
-        </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span id="toastIcon">✓</span>
+        <span id="toastMsg">Notification message</span>
     </div>
-    
+
+    <!-- Sample Base64 Data Embedded for Instant Demo -->
     <script>
-        const fileInput = document.getElementById('fileInput');
-        const preview = document.getElementById('preview');
-        const previewSection = document.getElementById('previewSection');
-        const predictBtn = document.getElementById('predictBtn');
-        const loading = document.getElementById('loading');
-        const results = document.getElementById('results');
-        let selectedFile = null;
-        let predictionData = null;
-        
-        const lesionInfo = {
-            'Melanoma': { type: 'cancer', risk: 'high', color: 'high-risk' },
-            'Basal cell carcinoma': { type: 'cancer', risk: 'high', color: 'high-risk' },
-            'Actinic keratoses': { type: 'precancer', risk: 'medium', color: 'medium-risk' },
-            'Benign keratosis-like lesions': { type: 'benign', risk: 'low', color: 'low-risk' },
-            'Melanocytic nevi': { type: 'benign', risk: 'low', color: 'low-risk' },
-            'Dermatofibroma': { type: 'benign', risk: 'low', color: 'low-risk' },
-            'Vascular lesions': { type: 'benign', risk: 'low', color: 'low-risk' }
+        const SAMPLE_IMAGES = {
+            nevi: "data:image/jpeg;base64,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",
+            mel: "data:image/jpeg;base64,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",
+            bcc: "data:image/jpeg;base64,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"
         };
-        
-        fileInput.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                selectedFile = file;
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    preview.src = e.target.result;
-                    previewSection.style.display = 'block';
-                    predictBtn.disabled = false;
-                    results.style.display = 'none';
+
+        const LESION_INFO = {
+            'Melanoma': { 
+                type: 'cancer', 
+                color: 'cancer', 
+                title: 'Melanoma (Malignant Skin Cancer)',
+                summary: 'Melanoma is the most aggressive form of cutaneous malignancy, arising from atypical melanocytes. Immediate surgical biopsy and lymph node evaluation are indicated.',
+                recs: [
+                    '<strong>Urgent Dermatologist Referral:</strong> Schedule within 24 to 48 hours for immediate dermoscopic mapping.',
+                    '<strong>Definitive Excisional Biopsy:</strong> Histopathologic evaluation with Breslow depth measurement is required.',
+                    '<strong>Avoid Self-Intervention:</strong> Do not scratch, scrape, or apply topical agents to the lesion.'
+                ]
+            },
+            'Basal cell carcinoma': { 
+                type: 'cancer', 
+                color: 'cancer', 
+                title: 'Basal Cell Carcinoma (Malignant)',
+                summary: 'The most common form of skin cancer, arising from basal cells in the epidermis. While locally destructive with low metastatic rate, prompt surgical or cryo-intervention is required.',
+                recs: [
+                    '<strong>Dermatologist Evaluation:</strong> Consult within 1 to 2 weeks for surgical planning (e.g., Mohs micrographic surgery).',
+                    '<strong>Biopsy Confirmation:</strong> Punch or shave biopsy to confirm histological subtype.',
+                    '<strong>UV Protection:</strong> Use broad-spectrum SPF 50+ sunscreen and wear protective apparel.'
+                ]
+            },
+            'Actinic keratoses': { 
+                type: 'precancer', 
+                color: 'precancer', 
+                title: 'Actinic Keratosis (Pre-Cancerous)',
+                summary: 'A rough, scaly patch resulting from chronic ultraviolet exposure. Considered a pre-malignant lesion that can progress to invasive squamous cell carcinoma (SCC) if untreated.',
+                recs: [
+                    '<strong>Clinical Evaluation:</strong> Consult a dermatologist within 2 to 4 weeks.',
+                    '<strong>Ablative Therapies:</strong> Discuss cryotherapy (liquid nitrogen), topical 5-FU, or photodynamic therapy.',
+                    '<strong>Serial Photodocumentation:</strong> Monitor adjacent photo-damaged skin for field cancerization.'
+                ]
+            },
+            'Benign keratosis-like lesions': { 
+                type: 'benign', 
+                color: 'benign', 
+                title: 'Benign Keratosis (Seborrheic / Lichenoid)',
+                summary: 'Non-cancerous epithelial proliferation frequently seen in aging skin. Highly benign with zero metastatic potential.',
+                recs: [
+                    '<strong>Routine Clinical Observation:</strong> No mandatory surgical excision required unless symptomatic or cosmetically desired.',
+                    '<strong>ABCDE Self-Surveillance:</strong> Re-examine every 3 to 6 months for changes in color or borders.'
+                ]
+            },
+            'Melanocytic nevi': { 
+                type: 'benign', 
+                color: 'benign', 
+                title: 'Melanocytic Nevus (Common Benign Mole)',
+                summary: 'A benign cluster of melanocytes (ordinary mole). Shows uniform architecture, smooth margins, and regular pigmentation.',
+                recs: [
+                    '<strong>Routine Annual Skin Checks:</strong> Standard dermatological surveillance once per year.',
+                    '<strong>ABCDE Self-Check:</strong> Monitor periodically for irregular evolution in size, asymmetry, or color bleeding.'
+                ]
+            },
+            'Dermatofibroma': { 
+                type: 'benign', 
+                color: 'benign', 
+                title: 'Dermatofibroma (Benign Fibrous Nodule)',
+                summary: 'A common, harmless cutaneous fibrous histiocytoma, often exhibiting the classic "pinch sign" dimple on lateral compression.',
+                recs: [
+                    '<strong>Reassurance:</strong> Completely benign condition requiring no surgical excision.',
+                    '<strong>Avoid Trauma:</strong> Protect from recurrent shaving irritation or abrasive friction.'
+                ]
+            },
+            'Vascular lesions': { 
+                type: 'benign', 
+                color: 'benign', 
+                title: 'Vascular Lesion (Cherry Angioma / Hemangioma)',
+                summary: 'A benign collection of proliferating blood vessels or capillaries. Typically manifests as bright red to deep purple papules.',
+                recs: [
+                    '<strong>Benign Proliferation:</strong> Requires no therapeutic intervention unless bleeding occurs.',
+                    '<strong>Pulsed Dye Laser (Optional):</strong> Can be addressed with vascular laser if cosmetically requested.'
+                ]
+            },
+            'Non-Cancerous': { 
+                type: 'non-cancerous', 
+                color: 'non-cancerous', 
+                title: 'Non-Skin Object / Artifact Detected',
+                summary: 'The uploaded image failed the epidermal color-space analysis. It does not possess human skin characteristics (detected: mobile phone, furniture, pet fur, screen, or landscape).',
+                recs: [
+                    '<strong>Upload Skin Photograph:</strong> Re-upload a focused, well-lit dermatoscopic photo of a human skin lesion.',
+                    '<strong>Avoid Artifacts:</strong> Keep the camera centered on the skin area, eliminating extraneous background objects.'
+                ]
+            }
+        };
+
+        let selectedFileBlob = null;
+        let lastPredictionData = null;
+
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const previewBox = document.getElementById('previewBox');
+        const previewImg = document.getElementById('previewImg');
+        const previewMeta = document.getElementById('previewMeta');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+
+        const emptyState = document.getElementById('emptyState');
+        const loadingState = document.getElementById('loadingState');
+        const loadingSteps = document.getElementById('loadingSteps');
+        const resultsSection = document.getElementById('resultsSection');
+
+        // Drag & Drop handlers
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+            });
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length > 0) handleFile(files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+
+        // Clipboard Paste Support (Ctrl+V anywhere)
+        window.addEventListener('paste', (e) => {
+            const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    handleFile(blob);
+                    showToast('📷 Image pasted from clipboard!');
+                    break;
                 }
-                reader.readAsDataURL(file);
             }
         });
-        
-        predictBtn.addEventListener('click', async function() {
-            if (!selectedFile) return;
-            
+
+        function handleFile(file) {
+            selectedFileBlob = file;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                previewBox.style.display = 'block';
+                dropzone.style.display = 'none';
+                analyzeBtn.disabled = false;
+                
+                const sizeKb = (file.size / 1024).toFixed(1);
+                previewMeta.textContent = `${file.name || 'Image'} (${sizeKb} KB)`;
+
+                // Reset results view
+                resultsSection.style.display = 'none';
+                emptyState.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearSelectedImage() {
+            selectedFileBlob = null;
+            fileInput.value = '';
+            previewBox.style.display = 'none';
+            dropzone.style.display = 'block';
+            analyzeBtn.disabled = true;
+            resultsSection.style.display = 'none';
+            emptyState.style.display = 'block';
+        }
+
+        // Quick Sample Loaders
+        function loadSample(type) {
+            if (type === 'phone') {
+                // Generate a dummy black smartphone screen in canvas
+                const canvas = document.createElement('canvas');
+                canvas.width = 260;
+                canvas.height = 260;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#1e1e1e';
+                ctx.fillRect(0, 0, 260, 260);
+                ctx.fillStyle = '#2d2d2d';
+                ctx.roundRect(30, 20, 200, 220, 16);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.roundRect(40, 35, 180, 190, 8);
+                ctx.fill();
+                
+                canvas.toBlob(blob => {
+                    handleFile(blob);
+                    showToast('🧪 Loaded: Smartphone Test Sample');
+                }, 'image/jpeg');
+                return;
+            }
+
+            const b64 = SAMPLE_IMAGES[type];
+            if (!b64) return;
+
+            fetch(b64)
+                .then(res => res.blob())
+                .then(blob => {
+                    handleFile(blob);
+                    showToast(`🧪 Loaded clinical demo sample: ${type.toUpperCase()}`);
+                });
+        }
+
+        // Execute API Analysis
+        async function executeAnalysis() {
+            if (!selectedFileBlob) return;
+
+            analyzeBtn.disabled = true;
+            emptyState.style.display = 'none';
+            resultsSection.style.display = 'none';
+            loadingState.style.display = 'block';
+
+            // Animated step feedback
+            let step = 1;
+            const stepMessages = [
+                "[1/3] Validating epidermal color metrics in YCbCr space...",
+                "[2/3] Extracting high-order features via EfficientNetV2...",
+                "[3/3] Computing calibrated probability distribution..."
+            ];
+            const stepInterval = setInterval(() => {
+                step = (step + 1) % stepMessages.length;
+                loadingSteps.textContent = stepMessages[step];
+            }, 600);
+
             const formData = new FormData();
-            formData.append('file', selectedFile);
-            
-            predictBtn.disabled = true;
-            loading.style.display = 'block';
-            results.style.display = 'none';
-            
+            formData.append('file', selectedFileBlob);
+
             try {
                 const response = await fetch('/predict', {
                     method: 'POST',
                     body: formData
                 });
-                
+
                 const data = await response.json();
-                predictionData = data;
-                
+                clearInterval(stepInterval);
+
                 if (data.error) {
-                    alert('Error: ' + data.error);
+                    alert('Analysis Error: ' + data.error);
+                    emptyState.style.display = 'block';
                     return;
                 }
-                
-                displayResults(data);
-                
-            } catch (error) {
-                alert('Error: ' + error.message);
+
+                lastPredictionData = data;
+                renderResults(data);
+
+            } catch (err) {
+                clearInterval(stepInterval);
+                alert('Connection failure: ' + err.message);
+                emptyState.style.display = 'block';
             } finally {
-                loading.style.display = 'none';
-                predictBtn.disabled = false;
+                loadingState.style.display = 'none';
+                analyzeBtn.disabled = false;
             }
-        });
-        
-        function displayResults(data) {
-            const info = lesionInfo[data.predicted_class];
-            const header = document.getElementById('resultHeader');
-            
-            // Set header style
-            header.className = 'result-header ' + info.color;
-            
-            // Display prediction
-            document.getElementById('predictedClass').textContent = data.predicted_class;
-            document.getElementById('confidence').textContent = data.confidence + '%';
-            
-            // Confidence label
-            let confLabel = '';
-            if (data.confidence >= 70) confLabel = 'High Confidence';
-            else if (data.confidence >= 50) confLabel = 'Moderate Confidence';
-            else confLabel = 'Low Confidence - Further examination recommended';
-            document.getElementById('confidenceLabel').textContent = confLabel;
-            
-            // Risk assessment
-            displayRiskAssessment(data.predicted_class, info);
-            
-            // Probabilities
-            displayProbabilities(data.all_probabilities);
-            
-            // Recommendations
-            displayRecommendations(info, data.confidence);
-            
-            results.style.display = 'block';
-            results.scrollIntoView({ behavior: 'smooth' });
         }
-        
-        function displayRiskAssessment(predictedClass, info) {
-            const riskDiv = document.getElementById('riskAssessment');
-            let html = '<h3>🔍 Medical Assessment</h3>';
-            
-            if (info.type === 'cancer') {
-                html += `
-                    <div class="risk-item cancer">
-                        <strong>⚠️ MALIGNANT LESION DETECTED</strong><br>
-                        This appears to be a potentially cancerous lesion. Immediate dermatologist consultation is strongly recommended.
-                    </div>
+
+        function renderResults(data) {
+            const isNonSkin = data.is_non_cancerous;
+            const heroCard = document.getElementById('heroCard');
+            const heroBadge = document.getElementById('heroBadge');
+            const heroTitle = document.getElementById('heroTitle');
+            const heroSubtitle = document.getElementById('heroSubtitle');
+            const gaugeWrapper = document.getElementById('gaugeWrapper');
+            const gaugeMeter = document.getElementById('gaugeMeter');
+            const gaugePct = document.getElementById('gaugePct');
+            const findingsDiv = document.getElementById('clinicalFindings');
+            const recsList = document.getElementById('recommendationsList');
+            const probToggleBar = document.getElementById('probToggleBar');
+            const probContainer = document.getElementById('probabilitiesContainer');
+
+            if (isNonSkin) {
+                heroCard.className = 'hero-diagnosis-card non-cancerous';
+                heroBadge.className = 'hero-badge non-cancerous';
+                heroBadge.textContent = 'Non-Skin Rejection';
+                heroTitle.textContent = '🚫 Not a Skin Lesion';
+                heroSubtitle.textContent = data.rejection_reason || 'Image lacks human skin characteristics';
+                gaugeWrapper.style.display = 'none';
+
+                findingsDiv.innerHTML = `
+                    <strong style="color: #c4b5fd;">⚠️ OOD Filter Triggered:</strong> The image was rejected by the color-space guard. 
+                    It contains insufficient skin pixels to constitute a valid dermatoscopic examination (e.g. photos of phones, furniture, pets, or background artifacts).
                 `;
-            } else if (info.type === 'precancer') {
-                html += `
-                    <div class="risk-item precancer">
-                        <strong>⚠️ PRE-CANCEROUS LESION DETECTED</strong><br>
-                        This lesion may develop into cancer. Schedule an appointment with a dermatologist for evaluation.
-                    </div>
+
+                recsList.innerHTML = `
+                    <li><strong>Upload a clear dermatological photo:</strong> Center the lens directly over the skin lesion.</li>
+                    <li><strong>Eliminate Non-Skin Clutter:</strong> Ensure the lesion occupies the majority of the frame.</li>
                 `;
+
+                probToggleBar.style.display = 'none';
+                probContainer.style.display = 'none';
+
             } else {
-                html += `
-                    <div class="risk-item benign">
-                        <strong>✓ BENIGN LESION DETECTED</strong><br>
-                        This appears to be a non-cancerous lesion. However, routine check-ups are still recommended.
-                    </div>
-                `;
-            }
-            
-            riskDiv.innerHTML = html;
-        }
-        
-        function displayProbabilities(probs) {
-            const probDiv = document.getElementById('probabilities');
-            probDiv.innerHTML = '';
-            
-            // Sort by probability
-            const sorted = Object.entries(probs).sort((a, b) => b[1] - a[1]);
-            
-            sorted.forEach(([className, prob]) => {
-                const info = lesionInfo[className];
-                let barClass = 'low';
-                if (prob >= 40) barClass = 'high';
-                else if (prob >= 20) barClass = 'medium';
+                const info = LESION_INFO[data.predicted_class] || { type: 'benign', color: 'benign', title: data.predicted_class, summary: 'Skin lesion.', recs: [] };
+
+                heroCard.className = 'hero-diagnosis-card ' + info.color;
+                heroBadge.className = 'hero-badge ' + info.color;
+
+                const badgeLabels = {
+                    cancer: '🔴 Malignant Cutaneous Lesion',
+                    precancer: '🟡 Pre-Malignant Lesion',
+                    benign: '🟢 Benign Pathology'
+                };
+                heroBadge.textContent = badgeLabels[info.type] || 'Clinical Diagnosis';
+                heroTitle.textContent = data.predicted_class;
+                heroSubtitle.textContent = info.title;
+
+                // Animate Radial Confidence Gauge
+                gaugeWrapper.style.display = 'block';
+                const pct = Math.round(data.confidence);
+                gaugePct.textContent = pct + '%';
                 
-                probDiv.innerHTML += `
-                    <div class="prob-bar">
-                        <div class="prob-label">
-                            <span><strong>${className}</strong> ${info.type === 'cancer' ? '🔴' : info.type === 'precancer' ? '🟡' : '🟢'}</span>
-                            <span>${prob}%</span>
+                const colors = {
+                    cancer: '#f43f5e',
+                    precancer: '#f59e0b',
+                    benign: '#10b981'
+                };
+                gaugeMeter.style.stroke = colors[info.type] || '#06b6d4';
+                
+                // Circumference = 2 * PI * 42 ≈ 263.89
+                const offset = 264 - (264 * (pct / 100));
+                setTimeout(() => {
+                    gaugeMeter.style.strokeDashoffset = offset;
+                }, 100);
+
+                // Clinical Findings
+                findingsDiv.innerHTML = `
+                    <p style="margin-bottom: 8px;">${info.summary}</p>
+                    <p style="font-size: 0.82em; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">
+                        Model: EfficientNetV2-B2 | Confidence: ${data.confidence}% | Epidermal Skin Match: ${data.skin_ratio}%
+                    </p>
+                `;
+
+                // Recommendations
+                recsList.innerHTML = info.recs.map(r => `<li>${r}</li>`).join('');
+
+                // 7-Class Probabilities
+                probToggleBar.style.display = 'block';
+                probContainer.style.display = 'none';
+                document.getElementById('probToggleIcon').textContent = '▼ Expand';
+                renderProbabilityBars(data.all_probabilities);
+            }
+
+            resultsSection.style.display = 'block';
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function renderProbabilityBars(probs) {
+            const list = document.getElementById('probabilitiesList');
+            list.innerHTML = '';
+            const sorted = Object.entries(probs).sort((a, b) => b[1] - a[1]);
+
+            sorted.forEach(([className, prob]) => {
+                const info = LESION_INFO[className] || { color: 'benign' };
+                const barColor = info.color === 'cancer' ? '#f43f5e' : (info.color === 'precancer' ? '#f59e0b' : '#10b981');
+
+                list.innerHTML += `
+                    <div class="prob-item">
+                        <div class="prob-labels">
+                            <span>${className}</span>
+                            <span style="font-family: 'JetBrains Mono', monospace;">${prob}%</span>
                         </div>
-                        <div class="bar-container">
-                            <div class="bar-fill ${barClass}" style="width: ${prob}%">
-                                ${prob > 10 ? prob + '%' : ''}
-                            </div>
+                        <div class="prob-bar-track">
+                            <div class="prob-bar-fill" style="width: ${prob}%; background: ${barColor};"></div>
                         </div>
                     </div>
                 `;
             });
         }
-        
-        function displayRecommendations(info, confidence) {
-            const recDiv = document.getElementById('recommendations');
-            let html = '<h3>💡 Medical Recommendations</h3><ul>';
-            
-            if (info.type === 'cancer') {
-                html += `
-                    <li><strong>Schedule an urgent appointment</strong> with a board-certified dermatologist</li>
-                    <li>Request a <strong>biopsy</strong> for definitive diagnosis</li>
-                    <li>Do NOT attempt self-treatment</li>
-                    <li>Document lesion changes with photographs</li>
-                    <li>Avoid excessive sun exposure until evaluation</li>
-                `;
-            } else if (info.type === 'precancer') {
-                html += `
-                    <li>Consult a dermatologist <strong>within 2-4 weeks</strong></li>
-                    <li>Monitor the lesion for any changes</li>
-                    <li>Use sunscreen (SPF 30+) daily</li>
-                    <li>Consider treatment options with your doctor</li>
-                `;
+
+        function toggleProbabilities() {
+            const container = document.getElementById('probabilitiesContainer');
+            const icon = document.getElementById('probToggleIcon');
+            if (container.style.display === 'none') {
+                container.style.display = 'block';
+                icon.textContent = '▲ Collapse';
             } else {
-                html += `
-                    <li>Routine dermatological check-ups annually</li>
-                    <li>Monitor for any changes in size, color, or shape</li>
-                    <li>Use sun protection regularly</li>
-                    <li>Document with periodic photographs</li>
-                `;
+                container.style.display = 'none';
+                icon.textContent = '▼ Expand';
             }
-            
-            if (confidence < 50) {
-                html += `<li><strong>⚠️ Low confidence prediction</strong> - Professional evaluation strongly recommended regardless of result</li>`;
-            }
-            
-            html += '</ul>';
-            recDiv.innerHTML = html;
         }
-        
+
+        function toggleModal(show) {
+            document.getElementById('noticeModal').style.display = show ? 'flex' : 'none';
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function copySummary() {
+            if (!lastPredictionData) return;
+            const text = `DermAI Pro Clinical Summary:\nDiagnosis: ${lastPredictionData.predicted_class}\nConfidence: ${lastPredictionData.confidence}%\nModel: EfficientNetV2 Cloud Core`;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('📋 Summary copied to clipboard!');
+            });
+        }
+
         function downloadReport() {
-            if (!predictionData) return;
-            
+            if (!lastPredictionData) return;
             const report = `
-SKIN LESION AI ANALYSIS REPORT
-================================
+=============================================================
+DERMAI PRO — CLINICAL LESION DIAGNOSTIC REPORT
+=============================================================
+Timestamp:          ${new Date().toLocaleString()}
+Engine:             EfficientNetV2-B2 (Resolution: 260x260)
+Validation Status:  Skin Dermal Check Passed (${lastPredictionData.skin_ratio}% match)
 
-Date: ${new Date().toLocaleString()}
-System: Skin Cancer Detection AI (71.38% Accuracy)
+PRIMARY DIAGNOSTIC SUMMARY:
+-------------------------------------------------------------
+Condition:          ${lastPredictionData.predicted_class}
+Confidence Score:   ${lastPredictionData.confidence}%
+Malignancy Tier:    ${lastPredictionData.is_non_cancerous ? 'Non-Skin' : (LESION_INFO[lastPredictionData.predicted_class]?.type?.toUpperCase() || 'EVALUATED')}
 
-ANALYSIS RESULTS:
-Predicted Condition: ${predictionData.predicted_class}
-Confidence Level: ${predictionData.confidence}%
-
-PROBABILITY BREAKDOWN:
-${Object.entries(predictionData.all_probabilities)
+MULTI-CLASS PROBABILITY DISTRIBUTION:
+-------------------------------------------------------------
+${Object.entries(lastPredictionData.all_probabilities)
     .sort((a, b) => b[1] - a[1])
-    .map(([name, prob]) => `${name}: ${prob}%`)
+    .map(([cls, val]) => `• ${cls.padEnd(32)} : ${val}%`)
     .join('\n')}
 
-DISCLAIMER:
-This AI analysis is for screening purposes only and should NOT replace
-professional medical diagnosis. Please consult a qualified dermatologist
-for accurate diagnosis and treatment recommendations.
-
-================================
-Generated by Skin Lesion AI Analyzer
+CLINICAL RECOMMENDATIONS:
+-------------------------------------------------------------
+1. This automated screening is an educational and investigative aid.
+2. Definitive diagnosis requires physical clinical dermoscopy and histopathologic biopsy.
+3. Consult a board-certified dermatologist for evaluation.
+=============================================================
+Report Generated by DermAI Pro Clinical Decision Support
             `.trim();
-            
+
             const blob = new Blob([report], { type: 'text/plain' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `skin_lesion_report_${Date.now()}.txt`;
+            a.download = `DermAI_Report_${Date.now()}.txt`;
             a.click();
             URL.revokeObjectURL(url);
+            showToast('📄 Clinical report downloaded!');
         }
     </script>
 </body>

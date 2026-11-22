@@ -1,3 +1,10 @@
+activate enviroment first :
+.\venv\Scripts\Activate.ps1
+
+then run app :
+python app.py
+
+
 # 🔬 Skin Cancer Detection using Deep Learning
 
 An AI-powered web application for detecting and classifying skin lesions using deep learning. Built with TensorFlow/Keras and Flask.
